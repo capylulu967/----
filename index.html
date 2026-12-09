@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>今天也没飞升·信息</title>
+    <style>
+        /* 全局样式与浅红色系配色 */
+        :root {
+            --bg-color: #fcf6f9;
+            --main-text: #6b4a5b;
+            --border-color: #d4b5cf;
+            --btn-bg: #f9ebf2;
+            --btn-active: #eab7d0;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', '楷体', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--main-text);
+            padding: 12px;
+            font-size: 13px; /* 全局字号再次调小 */
+            line-height: 1.4;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 18px; /* 标题调小 */
+            margin-bottom: 12px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .nav-buttons button {
+            flex: 1;
+            padding: 8px 0;
+            background-color: var(--btn-bg);
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--main-text);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-buttons button:hover, .nav-buttons button.active {
+            background-color: var(--btn-active);
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--main-text);
+            outline: none;
+            background-color: #fefefe;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: #c99cb8;
+        }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .race-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .race-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .race-option input[type="radio"] {
+            display: none;
+        }
+
+        .race-option label {
+            display: block;
+            text-align: center;
+            padding: 8px 0;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            background-color: #fefefe;
+            margin-bottom: 0;
+        }
+
+        .race-option input[type="radio"]:checked + label {
+            background-color: var(--btn-active);
+            border-color: #c99cb8;
+            color: #4a2c3d;
+            font-weight: bold;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #eab7d0;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 8px;
+            -webkit-appearance: none;
+        }
+
+        .submit-btn:active {
+            background-color: #d89cb9;
+        }
+
+        .leaderboard {
+            background: var(--card-bg);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .leaderboard h2 {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: normal;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .record-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+            background-color: var(--bg-color);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .record-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #59334a;
+        }
+
+        .record-realm {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #d1507f;
+            font-weight: bold;
+        }
+
+        .record-race {
+            background: var(--btn-active);
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .record-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            font-size: 12px;
+        }
+
+        .record-inventory {
+            margin-top: 4px;
+            font-size: 11px;
+            color: #8a6379;
+            background: #fff;
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #b39baa;
+            padding: 15px 0;
+            font-size: 13px;
+        }
+
+        .current-info-box {
+            background-color: #fdf5f8;
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            border: 1px dashed var(--border-color);
+        }
+
+        @media (max-width: 480px) {
+            .inventory-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>今天也没飞升·信息</h1>
+
+    <div class="nav-buttons">
+        <button type="button" onclick="switchTab('add')" id="btn-add" class="active">录入</button>
+        <button type="button" onclick="switchTab('edit')" id="btn-edit">变更</button>
+        <button type="button" onclick="switchTab('delete')" id="btn-delete">清除</button>
+    </div>
+
+    <!-- 1. 录入界面 -->
+    <div id="section-add" class="section active">
+        <div class="form-group">
+            <label>姓名</label>
+            <input type="text" id="add-name" placeholder="请输入道号或姓名">
+        </div>
+        <div class="form-group">
+            <label>修为值</label>
+            <input type="number" id="add-cultivation" min="0" step="1" placeholder="请输入修为值（≥0的整数）">
+        </div>
+        <div class="form-group">
+            <label>灵石</label>
+            <input type="number" id="add-spirit" min="0" step="1" placeholder="请输入灵石数量（≥0的整数）">
+        </div>
+        
+        <div class="form-group">
+            <label>储物袋</label>
+            <div class="inventory-grid">
+                <input type="number" id="add-juqi" min="0" step="1" value="0" placeholder="聚气丹">
+                <input type="number" id="add-shuangbei" min="0" step="1" value="0" placeholder="双倍卡">
+                <input type="number" id="add-huiling" min="0" step="1" value="0" placeholder="回灵散">
+                <input type="number" id="add-hudao" min="0" step="1" value="0" placeholder="护道符">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>种族</label>
+            <div class="race-group">
+                <div class="race-option">
+                    <input type="radio" id="race-ren" name="race" value="人族" checked>
+                    <label for="race-ren">人族</label>
+                </div>
+                <div class="race-option">
+                    <input type="radio" id="race-yao" name="race" value="妖族">
+                    <label for="race-yao">妖族</label>
+                </div>
+                <div class="race-option">
+                    <input type="radio" id="race-gui" name="race" value="鬼族">
+                    <label for="race-gui">鬼族</label>
+                </div>
+                <div class="race-option">
+                    <input type="radio" id="race-mo" name="race" value="魔族">
+                    <label for="race-mo">魔族</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="submit-btn" onclick="handleAdd()">确认录入</button>
+    </div>
+
+    <!-- 2. 变更界面（加减模式） -->
+    <div id="section-edit" class="section">
+        <div class="form-group">
+            <label>要变更的姓名</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="edit-search-name" placeholder="请输入需要修改的姓名">
+                <button type="button" class="submit-btn" style="width: 80px; margin-top: 0;" onclick="searchForEdit()">查找</button>
+            </div>
+        </div>
+        
+        <div id="edit-area" style="display: none; border-top: 1px dashed var(--border-color); padding-top: 12px; margin-top: 12px;">
+            <!-- 显示当前状态 -->
+            <div id="edit-current-info" class="current-info-box"></div>
+            
+            <div class="form-group">
+                <label>修改姓名 (不改请留空)</label>
+                <input type="text" id="edit-name" placeholder="输入新姓名">
+            </div>
+            
+            <div class="form-group">
+                <label>修为值变化 (填正负整数，如 10 或 -5)</label>
+                <input type="number" id="diff-cultivation" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label>灵石变化</label>
+                <input type="number" id="diff-spirit" value="0">
+            </div>
+            
+            <div class="form-group">
+                <label>储物袋变化 (填正负整数)</label>
+                <div class="inventory-grid">
+                    <input type="number" id="diff-juqi" value="0" placeholder="聚气丹变化">
+                    <input type="number" id="diff-shuangbei" value="0" placeholder="双倍卡变化">
+                    <input type="number" id="diff-huiling" value="0" placeholder="回灵散变化">
+                    <input type="number" id="diff-hudao" value="0" placeholder="护道符变化">
+                </div>
+            </div>
+
+            <button type="button" class="submit-btn" onclick="handleEdit()">确认加减变更</button>
+        </div>
+    </div>
+
+    <!-- 3. 清除界面 -->
+    <div id="section-delete" class="section">
+        <div class="form-group">
+            <label>要清除的姓名</label>
+            <input type="text" id="delete-name" placeholder="请输入需要清除的姓名">
+        </div>
+        <button type="button" class="submit-btn" onclick="handleDelete()" style="background-color: #d9534f;">确认清除</button>
+        <p style="color: #d9534f; font-size: 11px; margin-top: 8px; text-align: center;">注意：该操作不可逆。</p>
+    </div>
+
+    <!-- 信息栏 -->
+    <div class="leaderboard">
+        <h2>今天也没飞升·修为榜</h2>
+        <div id="list-container">
+            <div class="empty-tip">暂无修士信息，快去录入吧！</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'feisheng_records';
+
+    // 获取境界函数
+    function getRealm(val) {
+        if (val < 25) return '炼气初期';
+        if (val < 50) return '炼气中期';
+        if (val < 75) return '炼气后期';
+        if (val < 100) return '炼气巅峰';
+        if (val < 170) return '筑基初期';
+        if (val < 240) return '筑基中期';
+        if (val < 310) return '筑基后期';
+        if (val < 400) return '筑基巅峰';
+        if (val < 500) return '金丹初期';
+        if (val < 600) return '金丹中期';
+        if (val < 700) return '金丹后期';
+        if (val < 800) return '金丹巅峰';
+        if (val < 1000) return '元婴初期';
+        if (val < 1300) return '元婴中期';
+        if (val < 1600) return '元婴后期';
+        if (val < 2000) return '元婴巅峰';
+        return '大乘期（未定义）'; // 超过2000的保底
+    }
+
+    function getRecords() {
+        try {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveRecords(records) {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            renderList();
+        } catch (e) {
+            alert("存储失败！");
+        }
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(`section-${tabName}`).classList.add('active');
+        document.getElementById(`btn-${tabName}`).classList.add('active');
+
+        if (tabName === 'edit') {
+            document.getElementById('edit-area').style.display = 'none';
+            document.getElementById('edit-search-name').value = '';
+        }
+    }
+
+    function renderList() {
+        const records = getRecords();
+        const container = document.getElementById('list-container');
+
+        if (records.length === 0) {
+            container.innerHTML = '<div class="empty-tip">暂无修士信息，快去录入吧！</div>';
+            return;
+        }
+
+        records.sort((a, b) => b.cultivation - a.cultivation);
+
+        let html = '';
+        records.forEach((r, index) => {
+            let invText = [];
+            if (r.inventory.juqi > 0) invText.push(`聚气丹:${r.inventory.juqi}`);
+            if (r.inventory.shuangbei > 0) invText.push(`双倍卡:${r.inventory.shuangbei}`);
+            if (r.inventory.huiling > 0) invText.push(`回灵散:${r.inventory.huiling}`);
+            if (r.inventory.hudao > 0) invText.push(`护道符:${r.inventory.hudao}`);
+            const invStr = invText.length > 0 ? invText.join(' | ') : '空空如也';
+
+            const rankIcon = index < 3 ? '🔥' : '';
+            const realm = getRealm(r.cultivation);
+
+            html += `
+                <div class="record-card">
+                    <div class="record-header">
+                        <div class="record-name">${rankIcon} ${index + 1}. ${r.name}</div>
+                        <div style="display:flex; gap: 4px;">
+                            <div class="record-realm">${realm}</div>
+                            <div class="record-race">${r.race}</div>
+                        </div>
+                    </div>
+                    <div class="record-stats">
+                        <div>修为值：<strong style="color:#d1507f;">${r.cultivation}</strong></div>
+                        <div>灵石：${r.spiritStones}</div>
+                    </div>
+                    <div class="record-inventory">
+                        储物袋：${invStr}
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function getSafeNumber(id) {
+        let el = document.getElementById(id);
+        if (!el) return 0;
+        let val = parseInt(el.value);
+        return isNaN(val) || val < 0 ? 0 : val;
+    }
+
+    function handleAdd() {
+        const name = document.getElementById('add-name').value.trim();
+        if (!name) return alert("请输入姓名！");
+
+        const cultivationStr = document.getElementById('add-cultivation').value;
+        if (cultivationStr === "" || isNaN(cultivationStr) || parseInt(cultivationStr) < 0) {
+            return alert("请输入正确的修为值（≥0的整数）！");
+        }
+
+        const records = getRecords();
+        if (records.some(r => r.name === name)) {
+            return alert("该姓名已存在！");
+        }
+
+        const newRecord = {
+            id: Date.now().toString(),
+            name: name,
+            cultivation: getSafeNumber('add-cultivation'),
+            spiritStones: getSafeNumber('add-spirit'),
+            inventory: {
+                juqi: getSafeNumber('add-juqi'),
+                shuangbei: getSafeNumber('add-shuangbei'),
+                huiling: getSafeNumber('add-huiling'),
+                hudao: getSafeNumber('add-hudao')
+            },
+            race: document.querySelector('input[name="race"]:checked').value
+        };
+
+        records.push(newRecord);
+        saveRecords(records);
+
+        // 重置表单
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-cultivation').value = '';
+        document.getElementById('add-spirit').value = '';
+        document.getElementById('add-juqi').value = '0';
+        document.getElementById('add-shuangbei').value = '0';
+        document.getElementById('add-huiling').value = '0';
+        document.getElementById('add-hudao').value = '0';
+        document.getElementById('race-ren').checked = true;
+
+        alert(`${name} 录入成功！`);
+    }
+
+    // 查找并展示当前状态
+    let currentEditId = null;
+
+    function searchForEdit() {
+        const name = document.getElementById('edit-search-name').value.trim();
+        if (!name) return alert("请输入要查找的姓名！");
+
+        const records = getRecords();
+        const target = records.find(r => r.name === name);
+
+        if (!target) {
+            alert("查无此人！");
+            document.getElementById('edit-area').style.display = 'none';
+            return;
+        }
+
+        currentEditId = target.id;
+        
+        // 显示当前状态
+        const infoBox = document.getElementById('edit-current-info');
+        infoBox.innerHTML = `
+            <strong>${target.name}</strong> 当前状态：<br>
+            境界：${getRealm(target.cultivation)} (修为: ${target.cultivation})<br>
+            灵石：${target.spiritStones} | 聚气丹:${target.inventory.juqi} | 双倍卡:${target.inventory.shuangbei} | 回灵散:${target.inventory.huiling} | 护道符:${target.inventory.hudao}
+        `;
+
+        // 清空输入框
+        document.getElementById('edit-name').value = '';
+        document.getElementById('diff-cultivation').value = '0';
+        document.getElementById('diff-spirit').value = '0';
+        document.getElementById('diff-juqi').value = '0';
+        document.getElementById('diff-shuangbei').value = '0';
+        document.getElementById('diff-huiling').value = '0';
+        document.getElementById('diff-hudao').value = '0';
+
+        document.getElementById('edit-area').style.display = 'block';
+    }
+
+    // 处理加减变更
+    function handleEdit() {
+        if (!currentEditId) return;
+
+        const records = getRecords();
+        const index = records.findIndex(r => r.id === currentEditId);
+
+        if (index === -1) {
+            alert("数据异常，未找到记录。");
+            return;
+        }
+
+        const target = records[index];
+        const newName = document.getElementById('edit-name').value.trim();
+        
+        // 如果填了新名字，检查重名
+        if (newName && newName !== target.name && records.some(r => r.name === newName)) {
+            return alert("新姓名已被占用！");
+        }
+
+        // 获取变化量（支持负数）
+        const getDiff = (id) => {
+            let val = parseInt(document.getElementById(id).value);
+            return isNaN(val) ? 0 : val;
+        };
+
+        // 计算新值（不低于0）
+        const calcNewVal = (oldVal, diff) => Math.max(0, oldVal + diff);
+
+        // 更新数据
+        if (newName) target.name = newName;
+        target.cultivation = calcNewVal(target.cultivation, getDiff('diff-cultivation'));
+        target.spiritStones = calcNewVal(target.spiritStones, getDiff('diff-spirit'));
+        target.inventory.juqi = calcNewVal(target.inventory.juqi, getDiff('diff-juqi'));
+        target.inventory.shuangbei = calcNewVal(target.inventory.shuangbei, getDiff('diff-shuangbei'));
+        target.inventory.huiling = calcNewVal(target.inventory.huiling, getDiff('diff-huiling'));
+        target.inventory.hudao = calcNewVal(target.inventory.hudao, getDiff('diff-hudao'));
+
+        saveRecords(records);
+        alert("变更成功！");
+        
+        document.getElementById('edit-area').style.display = 'none';
+        document.getElementById('edit-search-name').value = '';
+        currentEditId = null;
+    }
+
+    function handleDelete() {
+        const name = document.getElementById('delete-name').value.trim();
+        if (!name) return alert("请输入要清除的姓名！");
+
+        const records = getRecords();
+        const newRecords = records.filter(r => r.name !== name);
+
+        if (records.length === newRecords.length) {
+            return alert("查无此人，请检查姓名是否正确。");
+        }
+
+        if (confirm(`确定要彻底抹除【${name}】的所有信息吗？`)) {
+            saveRecords(newRecords);
+            document.getElementById('delete-name').value = '';
+            alert("已抹除。");
+        }
+    }
+
+    window.onload = () => {
+        renderList();
+    };
+</script>
+</body>
+</html>
